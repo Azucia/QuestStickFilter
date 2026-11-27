@@ -1,5 +1,7 @@
 # Quest 摇杆漂移修正
 
+[Windows x64 下载](https://github.com/Azucia/QuestStickFilter/releases/tag/v0.1.0)
+
 Windows x64 上的 SteamVR 摇杆漂移修正驱动和桌面调节面板。驱动对 Oculus Touch 控制器提交给 SteamVR 的摇杆 X/Y 进行原点校准、径向死区和曲线重映射，然后用原来的组件句柄提交结果。SteamVR 游戏继续使用原手柄绑定。
 
 ## 使用
