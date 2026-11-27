@@ -1,0 +1,4 @@
+.build/
+settings.dat
+settings.dat.*.tmp
+driver/bin/

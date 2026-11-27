@@ -1,0 +1,7 @@
+LIBRARY ucrtbase.dll
+EXPORTS
+    pow
+    sqrt
+    _purecall
+    memcpy
+    memset

@@ -1,2 +1,37 @@
-# QuestStickFilter
-Quest 摇杆漂移修正 · SteamVR driver with per-hand recentering, radial deadzones, and response curves.
+# Quest 摇杆漂移修正
+
+Windows x64 上的 SteamVR 摇杆漂移修正驱动和桌面调节面板。驱动对 Oculus Touch 控制器提交给 SteamVR 的摇杆 X/Y 进行原点校准、径向死区和曲线重映射，然后用原来的组件句柄提交结果。SteamVR 游戏继续使用原手柄绑定。
+
+## 使用
+
+1. 将整个 ZIP 解压到固定目录，双击 `Open-QuestStickFilter.cmd`。
+2. 首次使用时点击 **注册驱动**，完全退出并重新打开 SteamVR。已经注册过驱动的电脑可以直接打开新版面板。按平常方式连接 Quest，唤醒两个手柄。
+3. 确认面板显示 **SteamVR 驱动在线**。分别转动两个摇杆检查灰白原始点和蓝色修正圈。松开后，修正圈应回到圆心。
+4. 在 **原点校准** 选左手或右手，松开摇杆，再点击 **重新定义原点**。左右手的原点、死区和响应曲线可分别调整。
+5. 点击 **应用设置**。参数会在接下来收到的摇杆数据上生效。面板可以关掉，驱动继续工作。
+
+将底部开关设为 **修正已关闭** 并点击 **应用设置**，可让原始摇杆数据直接通过。要移除驱动，点击 **注销** 后重启 SteamVR。驱动注册使用解压目录的绝对路径，如需移动目录，请先注销。
+
+## 参数
+
+| 参数 | 默认 | 作用 |
+| --- | --- | --- |
+| 内死区 | 25% | 松手后的残余输入落在这个圆里时，X/Y 同时归零。范围 0–95%。 |
+| 满幅半径 | 100% | 输入半径到达该值时，输出幅度为 1。摇杆打不满时可降低该值。 |
+| 曲线指数 γ | 1.00 | 1.00 为线性。大于 1 会减缓小幅推杆，小于 1 会让小幅推杆更灵敏。 |
+| 中心 X/Y | 0% / 0% | 可以手动输入。松手读数相对稳定时，点击 **重新定义原点** 再应用。 |
+
+以校准后的向量为输入。死区内输出为零，死区外先把幅度线性映射到 0–1，再取 γ 次幂，保留原推杆方向。满幅半径需至少比内死区大 3 个百分点。
+
+## 兼容性和验证
+
+- 首测链路为 Quest Link / Air Link → SteamVR → 游戏。驱动目标是 `oculus_touch` 输入配置，以及 OpenVR `IVRDriverInput_004` / `_005` 的标量接口。VD、Steam Link 要看对应版本实际暴露的控制器配置及组件注册时序。
+- 面板显示的“原始”是 Quest 链路已经交给 SteamVR 驱动输入接口的数值。Quest 或串流软件更早阶段裁掉的数据无法恢复。游戏内部另外配置的死区也会继续生效。
+- 已在 SteamVR 2.18.4 用虚拟 Touch 手柄验证驱动加载、漂移归零、行程重映射、满幅斜推和松手回零。新版面板已验证实时读数、原点校准、左右手参数独立、设置读写和曲线预览。Quest 真手柄的识别与接管仍待确认。
+- SteamVR 没有公开的跨驱动输入过滤接口。本实现把过滤器装在上述标量接口，SteamVR 更新后有可能需要适配。若面板始终显示“等待 SteamVR 驱动”，先在 SteamVR 的 **设置 → 启动/关闭 → 管理加载项** 确认驱动已启用，或在 `vrserver.txt` 搜索 `QuestStickFilter`。如果驱动在线但没有捕获数值，请同时提供串流方式、SteamVR 版本和对应日志，以便检查轴注册时序及输入配置。
+
+## 源码
+
+`src/` 包含驱动源码，`QuestStickFilter.ps1` 和 `QuestStickFilter.xaml` 是调节面板。运行 `Build.ps1` 可用 Visual Studio 2022 的 MSVC x64 C++ 工具重建 DLL。压缩包已有编译成品。
+
+OpenVR 接口及版本信息来源见 [Valve OpenVR 驱动文档](https://github.com/ValveSoftware/openvr/blob/master/docs/Driver_API_Documentation.md) 和 [Valve 开发者关于接口版本的说明](https://steamcommunity.com/app/250820/discussions/3/596282483724692856/)。Valve 声明的许可随包附带。

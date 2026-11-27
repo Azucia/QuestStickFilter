@@ -1,0 +1,16 @@
+LIBRARY KERNEL32.dll
+EXPORTS
+    VirtualProtect
+    GetModuleHandleExW
+    GetModuleFileNameW
+    GetTickCount64
+    TlsAlloc
+    TlsGetValue
+    TlsSetValue
+    AcquireSRWLockExclusive
+    ReleaseSRWLockExclusive
+    CreateFileW
+    ReadFile
+    CloseHandle
+    CreateFileMappingW
+    MapViewOfFile
